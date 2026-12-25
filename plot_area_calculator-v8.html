@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>संपूर्ण प्लॉट क्षेत्रफल कैलकुलेटर (फुट-इंच, मीटर-सेमी व लाइव कस्टम शेप)</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:"Noto Sans Devanagari",Arial,sans-serif;background:#f4f6f8;margin:0;padding:14px;color:#222}
+  .card{max-width:780px;margin:auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 3px 14px rgba(0,0,0,.09)}
+  h1{font-size:1.45rem;text-align:center;margin:0 0 4px;color:#0d47a1}
+  .subtitle{text-align:center;font-size:.86rem;color:#555;margin:0 0 12px}
+  h2{font-size:1.18rem;text-align:center;margin:4px 0 10px;color:#0d47a1}
+  h3{font-size:1.03rem;margin:16px 0 8px;color:#0d47a1}
+  label{display:block;margin:12px 0 4px;font-weight:600;font-size:.95rem}
+  select,input[type="number"],input[type="text"]{width:100%;padding:10px;font-size:1rem;border:1px solid #bbb;border-radius:8px;background:#fff}
+  select:focus,input:focus{outline:none;border-color:#1565c0;box-shadow:0 0 0 2px rgba(21,101,192,.18)}
+  button{width:100%;padding:12px;margin-top:12px;font-size:1rem;font-weight:600;background:#1565c0;color:#fff;border:none;border-radius:8px;cursor:pointer;transition:background .15s,opacity .15s}
+  button:hover:not(:disabled){background:#0d47a1}
+  button:disabled{opacity:.42;cursor:not-allowed}
+  .btn-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .btn-row button{margin-top:0;flex:1;min-width:110px}
+  .btn2{background:#607d8b}
+  .btn2:hover:not(:disabled){background:#455a64}
+  .btn3{background:#2e7d32}
+  .btn3:hover:not(:disabled){background:#1b5e20}
+  .btn-warn{background:#e65100}
+  .btn-warn:hover:not(:disabled){background:#bf360c}
+  .btn-sm{padding:7px 10px;font-size:.85rem;margin-top:0;width:auto}
+  .error{color:#c62828;margin-top:10px;font-weight:600;min-height:1.1em;font-size:.92rem}
+  .hidden{display:none !important}
+  .center{text-align:center}
+  .svgbox{text-align:center;margin:10px 0}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.92rem}
+  th,td{border:1px solid #cfd8dc;padding:9px 6px;text-align:center}
+  th{background:#e3f2fd;color:#0d47a1}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.row2{grid-template-columns:1fr}}
+
+  /* दोहरे इनपुट (मुख्य इकाई + उप-इकाई जैसे फुट + इंच, मीटर + सेमी) */
+  .dual-field{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;align-items:center}
+  .input-unit-wrap{position:relative;display:flex;align-items:center}
+  .input-unit-wrap input{padding-right:58px}
+  .unit-tag{position:absolute;right:8px;font-size:.82rem;font-weight:600;color:#1565c0;background:#e3f2fd;padding:3px 7px;border-radius:5px;pointer-events:none}
+  .unit-tag.sub{color:#2e7d32;background:#e8f5e9}
+
+  /* स्थायी स्टेप नेविगेशन बार */
+  .step-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eef4fb;border:1px solid #bbdefb;border-radius:10px;padding:8px 10px;margin-bottom:14px;flex-wrap:wrap}
+  .step-nav-btn{width:auto;margin:0;padding:7px 13px;font-size:.88rem;border-radius:7px;background:#1565c0;color:#fff;white-space:nowrap}
+  .step-nav-btn.prev{background:#546e7a}
+  .step-nav-btn.prev:hover:not(:disabled){background:#37474f}
+  .step-pills{display:flex;align-items:center;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+  .step-pill{font-size:.82rem;font-weight:600;padding:5px 10px;border-radius:20px;background:#fff;color:#546e7a;border:1.5px solid #cfd8dc;cursor:pointer;transition:all .15s;user-select:none}
+  .step-pill:hover{border-color:#64b5f6;color:#0d47a1}
+  .step-pill.active{background:#1565c0;color:#fff;border-color:#1565c0}
+  .step-pill.done{background:#e8f5e9;color:#2e7d32;border-color:#81c784}
+  .step-sep{color:#90a4ae;font-weight:700;font-size:.8rem}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin-top:8px}
+  .shp{border:2px solid #cfd8dc;border-radius:10px;padding:8px 5px;text-align:center;cursor:pointer;background:#fff;transition:all .15s}
+  .shp:hover{border-color:#64b5f6;transform:translateY(-1px)}
+  .shp.sel{border-color:#1565c0;background:#e3f2fd;box-shadow:0 2px 6px rgba(21,101,192,.18)}
+  .shp.custom-card{border-style:dashed;border-color:#2e7d32;background:#f1f8e9}
+  .shp.custom-card.sel{border-style:solid;border-color:#1b5e20;background:#dcedc8}
+  .shp svg{display:block;margin:0 auto}
+  .shp .nm{font-weight:700;margin-top:4px;font-size:.88rem;line-height:1.25}
+  .shp .ds{font-size:.74rem;color:#555;margin-top:2px}
+  .hint{font-size:.88rem;color:#444;background:#fff8e1;border-left:4px solid #ffb300;border-radius:6px;padding:9px 11px;margin:10px 0}
+  .formula-box{background:#e8eaf6;border-left:4px solid #3949ab;border-radius:6px;padding:8px 11px;margin:10px 0;font-size:.88rem;color:#1a237e}
+  .local-box{background:#f1f8e9;border:1px solid #aed581;border-radius:10px;padding:14px;margin-top:14px}
+  .local-box h3{margin-top:0;color:#2e7d32}
+  .bigha-main{font-size:1.3rem;font-weight:700;color:#1b5e20;text-align:center;margin:8px 0 4px}
+  .bigha-detail{font-size:.96rem;font-weight:600;color:#2e7d32;text-align:center;margin:4px 0 8px}
+  .bigha-sub{font-size:.88rem;color:#333;text-align:center;margin:4px 0}
+  .stat-strip{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;background:#eceff1;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.9rem}
+  .note{font-size:.83rem;color:#555;margin-top:12px;line-height:1.45}
+  .opt{font-weight:400;font-size:.83rem;color:#666}
+
+  /* कस्टम ड्रॉइंग कैनवास व लाइव भुजा इनपुट */
+  .draw-controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0;background:#f5f7fa;padding:10px;border-radius:8px;border:1px solid #cfd8dc}
+  .draw-controls label{margin:0;font-size:.85rem;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+  .draw-controls input[type="number"]{width:76px;padding:6px;font-size:.88rem}
+  .canvas-wrap{position:relative;border:2px solid #1565c0;border-radius:10px;overflow:hidden;background:#fff;touch-action:none;margin:8px 0}
+  #drawCanvas{display:block;width:100%;height:360px;cursor:crosshair}
+  .live-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#e3f2fd;padding:8px 12px;border-radius:8px;font-size:.9rem;font-weight:600;color:#0d47a1;margin-top:8px}
+  .preview-mini{text-align:center;margin:6px 0}
+
+  .side-inputs-box{background:#f8fafc;border:1px solid #cfd8dc;border-radius:10px;padding:12px;margin-top:12px}
+  .side-inputs-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .side-inputs-header h3{margin:0;font-size:.98rem;color:#0d47a1}
+  .side-inputs-sub{font-size:.8rem;color:#555}
+  .side-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .side-item{background:#fff;border:1.5px solid #cfd8dc;border-radius:8px;padding:8px;transition:border-color .15s,box-shadow .15s}
+  .side-item.active-edge{border-color:#e65100;box-shadow:0 0 0 2px rgba(230,81,0,.18);background:#fff8f3}
+  .side-item .side-lbl{margin:0 0 6px;font-size:.84rem;font-weight:700;color:#1565c0;display:flex;justify-content:space-between;align-items:center}
+  .side-item.active-edge .side-lbl{color:#e65100}
+  .dual-in-sm{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .mini-wrap{display:flex;flex-direction:column;gap:2px}
+  .mini-wrap span{font-size:.73rem;color:#555;font-weight:600}
+  .mini-wrap input{padding:6px 7px;font-size:.92rem}
+  .lock-dot{font-size:.72rem;background:#e8f5e9;color:#2e7d32;padding:1px 5px;border-radius:4px;font-weight:600}
+
+  @media print{
+    body{background:#fff;padding:0}
+    .card{box-shadow:none;max-width:100%;padding:10px}
+    .no-print{display:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>प्लॉट क्षेत्रफल कैलकुलेटर</h1>
+  <p class="subtitle">सटीक उप-इकाई (फुट-इंच / मीटर-सेमी), सभी ज्यामितीय सूत्र, लाइव कस्टम ड्रॉइंग व बीघा-बिस्वा</p>
+
+  <!-- हर सेक्शन के लिए 1 स्टेप पीछे / आगे नेविगेशन बार -->
+  <div class="step-nav no-print" id="stepNav">
+    <button type="button" class="step-nav-btn prev" id="navPrevBtn">← पिछला स्टेप</button>
+    <div class="step-pills">
+      <span class="step-pill active" id="pill1" data-step="1">1. शेप चुनें</span>
+      <span class="step-sep">›</span>
+      <span class="step-pill" id="pill2" data-step="2">2. नाप / ड्रॉ</span>
+      <span class="step-sep">›</span>
+      <span class="step-pill" id="pill3" data-step="3">3. रिपोर्ट</span>
+    </div>
+    <button type="button" class="step-nav-btn next" id="navNextBtn">अगला स्टेप →</button>
+  </div>
+
+  <!-- चरण 1: इकाई, बीघा मानक और शेप -->
+  <div id="step1">
+    <div class="row2">
+      <div>
+        <label for="unit">भुजाओं की माप किस इकाई में है?</label>
+        <select id="unit">
+          <option value="ft">फुट + इंच (Feet &amp; Inches)</option>
+          <option value="m" selected>मीटर + सेमी (Meter &amp; cm)</option>
+          <option value="yd">गज + फुट (Yard &amp; Feet)</option>
+          <option value="link">कड़ी + पॉइंट (Link - ज़रीब)</option>
+        </select>
+      </div>
+      <div>
+        <label for="bighaType">बीघा का मानक चुनें</label>
+        <select id="bighaType">
+          <option value="local_625" selected>स्थानीय (1 बीघा = 625 वर्ग मीटर)</option>
+          <option value="up_pucca">पक्का बीघा (2,529.29 वर्ग मीटर)</option>
+          <option value="up_kaccha">कच्चा बीघा (843.10 वर्ग मीटर)</option>
+          <option value="custom">कस्टम बीघा (वर्ग मीटर में)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="customBighaWrap" class="hidden">
+      <label for="customBighaSqm">1 बीघा में कितने वर्ग मीटर होते हैं?</label>
+      <input type="number" step="any" min="1" id="customBighaSqm" placeholder="जैसे 625 या 800">
+    </div>
+
+    <label>प्लॉट की शेप चुनें (आकृति पर क्लिक करें)</label>
+    <div class="grid" id="shapeGrid"></div>
+
+    <div class="btn-row">
+      <button type="button" class="btn2" id="step1PrevBtn" disabled>← पीछे</button>
+      <button type="button" id="nextBtn">आगे बढ़ें →</button>
+    </div>
+    <div id="err1" class="error"></div>
+  </div>
+
+  <!-- चरण 2A: मानक शेप का इनपुट -->
+  <div id="step2" class="hidden">
+    <h2 id="step2Title"></h2>
+    <div class="preview-mini" id="step2Preview"></div>
+    <div class="hint" id="hint"></div>
+    <div class="formula-box" id="formulaHint"></div>
+    <form id="form">
+      <div id="fields"></div>
+      <div class="btn-row">
+        <button type="button" class="btn2" id="backBtn">← पिछला स्टेप</button>
+        <button type="submit">क्षेत्रफल निकालें (आगे →)</button>
+      </div>
+      <div id="err2" class="error"></div>
+    </form>
+  </div>
+
+  <!-- चरण 2B: कस्टम शेप ड्रॉइंग बोर्ड + लाइव भुजा इनपुट -->
+  <div id="stepCustom" class="hidden">
+    <h2>कस्टम शेप स्वयं ड्रॉ करें (लाइव एडजस्ट)</h2>
+    <div class="hint">
+      <b>कैसे उपयोग करें:</b> ग्रिड पर क्लिक करके कोने (A, B, C...) बनाएं। हर भुजा के लिए नीचे <b>मुख्य इकाई और उप-इकाई (जैसे फुट + इंच / मीटर + सेमी)</b> के अलग-अलग बॉक्स बन जाएंगे। नाप भरते ही लाइन <b>तुरंत लाइव एडजस्ट</b> होगी।
+    </div>
+
+    <div class="draw-controls">
+      <label>1 बड़ा बॉक्स =
+        <input type="number" id="gridScale" value="10" min="0.5" step="any">
+        <span id="scaleUnitLbl">मीटर</span>
+      </label>
+      <label><input type="checkbox" id="snapGrid" checked> ग्रिड स्नैप</label>
+      <button type="button" class="btn-sm btn2" id="undoPtBtn" disabled>↶ पीछे (Undo)</button>
+      <button type="button" class="btn-sm btn2" id="redoPtBtn" disabled>↷ आगे (Redo)</button>
+      <button type="button" class="btn-sm btn3" id="closePolyBtn">आकृति बंद करें</button>
+      <button type="button" class="btn-sm btn2" id="fitViewBtn">फ़िट व्यू</button>
+      <button type="button" class="btn-sm btn-warn" id="clearPtBtn">सब साफ़ करें</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="drawCanvas"></canvas>
+    </div>
+
+    <div class="live-bar">
+      <span id="livePts">कोने: 0</span>
+      <span id="livePerim">परिमाप: 0</span>
+      <span id="liveArea">क्षेत्रफल: 0</span>
+    </div>
+
+    <!-- डायनामिक भुजा इनपुट बॉक्स (मुख्य + उप-इकाई) -->
+    <div id="sideInputsBox" class="side-inputs-box hidden">
+      <div class="side-inputs-header">
+        <h3>भुजाओं की सटीक नाप भरें (लाइव एडजस्ट)</h3>
+        <span class="side-inputs-sub" id="sideSubGuide">बॉक्स में क्लिक करने पर संबंधित भुजा नारंगी रंग में दिखेगी</span>
+      </div>
+      <div id="sideInputsGrid" class="side-grid"></div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn2" id="backCustomBtn">← पिछला स्टेप</button>
+      <button type="button" id="submitCustomBtn">रिपोर्ट देखें (आगे →)</button>
+    </div>
+    <div id="errCustom" class="error"></div>
+  </div>
+
+  <!-- चरण 3: रिपोर्ट -->
+  <div id="step3" class="hidden">
+    <h2>प्लॉट क्षेत्रफल रिपोर्ट</h2>
+    <div id="shapeBox"></div>
+
+    <div class="local-box">
+      <h3>बीघा – बिस्वा गणना</h3>
+      <div class="no-print" style="margin-bottom:8px">
+        <select id="reportBighaSwitch">
+          <option value="local_625">स्थानीय मानक (1 बीघा = 625 वर्ग मीटर / 1 बिस्वा = 31.25 वर्ग मीटर)</option>
+          <option value="up_pucca">पक्का बीघा (2,529.29 वर्ग मीटर)</option>
+          <option value="up_kaccha">कच्चा बीघा (843.10 वर्ग मीटर)</option>
+          <option value="custom">कस्टम बीघा (वर्ग मीटर)</option>
+        </select>
+      </div>
+      <div id="bighaOutput"></div>
+    </div>
+
+    <h3>मानक इकाइयां</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>वर्ग मीटर</th>
+            <th>वर्ग फुट</th>
+            <th>वर्ग गज</th>
+            <th>डिसमिल</th>
+            <th>एकड़</th>
+            <th>हेक्टेयर</th>
+          </tr>
+        </thead>
+        <tbody id="resBody"></tbody>
+      </table>
+    </div>
+
+    <div class="formula-box" id="reportFormula"></div>
+
+    <p class="note">नोट: 1 बीघा = 20 बिस्वा (और 1 बिस्वा = 20 बिस्वांसी) के आधार पर गणना की गई है। ज़मीन के लेन-देन या बंटवारे से पहले लेखपाल/सर्वेयर की नाप से मिलान अवश्य कर लें।</p>
+    <div class="btn-row no-print">
+      <button type="button" class="btn2" id="editBtn">← पिछला स्टेप (नाप बदलें)</button>
+      <button type="button" class="btn3" id="printBtn">रिपोर्ट प्रिंट करें</button>
+      <button type="button" id="newBtn">नया प्लॉट</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// प्रत्येक इकाई व उसकी सटीक उप-इकाई का विभाजन
+const UNIT = {
+  ft:   { name: "फुट",  short: "फुट",  toM: 0.3048,   subName: "इंच",   subShort: "इंच",  subDiv: 12,  subHint: "0–11" },
+  m:    { name: "मीटर", short: "मी.",  toM: 1,        subName: "सेमी",  subShort: "सेमी", subDiv: 100, subHint: "0–99" },
+  yd:   { name: "गज",   short: "गज",   toM: 0.9144,   subName: "फुट",   subShort: "फुट",  subDiv: 3,   subHint: "0–2" },
+  link: { name: "कड़ी", short: "कड़ी", toM: 0.201168, subName: "पॉइंट", subShort: "पॉ.",  subDiv: 100, subHint: "0–99" }
+};
+
+function splitUnit(val, uKey) {
+  const u = UNIT[uKey];
+  if (!(val >= 0)) return { main: 0, sub: 0 };
+  let main = Math.floor(val + 1e-9);
+  let sub = +((val - main) * u.subDiv).toFixed(2);
+  if (sub >= u.subDiv) {
+    main += Math.floor(sub / u.subDiv);
+    sub = +(sub % u.subDiv).toFixed(2);
+  }
+  return { main, sub };
+}
+
+function formatUnitVal(val, uKey) {
+  const u = UNIT[uKey];
+  const { main, sub } = splitUnit(val, uKey);
+  if (sub > 0) return `${main} ${u.short} ${sub} ${u.subShort}`;
+  return `${main} ${u.short}`;
+}
+
+const BIGHA_STANDARDS = {
+  local_625: { name: "स्थानीय मानक", sqm: 625 },
+  up_pucca:  { name: "पक्का बीघा",   sqm: 27225 * 0.09290304 },
+  up_kaccha: { name: "कच्चा बीघा",   sqm: 9075 * 0.09290304 }
+};
+
+const SHAPES = {
+  rect: {
+    name: "आयत / वर्ग", desc: "लंबाई × चौड़ाई",
+    svg: `<polygon points="18,30 102,30 102,90 18,90" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>`,
+    formula: "क्षेत्रफल = लंबाई × चौड़ाई",
+    fields: [
+      ["l", "लंबाई (Length)", true],
+      ["b", "चौड़ाई (Width)", true]
+    ],
+    hint: "जब प्लॉट के चारों कोने 90° (सीधे) हों, तो लंबाई और चौड़ाई भरें।"
+  },
+  right_tri: {
+    name: "समकोण त्रिभुज", desc: "आधार व ऊंचाई (90°)",
+    svg: `<polygon points="22,95 98,95 22,22" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+          <polyline points="22,82 35,82 35,95" fill="none" stroke="#e53935" stroke-width="2"/>`,
+    formula: "क्षेत्रफल = ½ × आधार × ऊंचाई  |  कर्ण = √(आधार² + ऊंचाई²)",
+    fields: [
+      ["b", "आधार (Base)", true],
+      ["h", "लंब / ऊंचाई (Height)", true]
+    ],
+    hint: "जब त्रिभुज का एक कोना सीधा 90° हो, तो आधार और ऊंचाई भरें।"
+  },
+  tri: {
+    name: "त्रिभुज (3 भुजाएं)", desc: "हीरॉन का सूत्र",
+    svg: `<polygon points="60,18 18,98 102,98" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>`,
+    formula: "हीरॉन का सूत्र: s = (a+b+c)/2, क्षेत्रफल = √[s(s−a)(s−b)(s−c)]",
+    fields: [
+      ["a", "भुजा A (आधार)", true],
+      ["b", "भुजा B (दाईं भुजा)", true],
+      ["c", "भुजा C (बाईं भुजा)", true]
+    ],
+    hint: "किसी भी अनियमित त्रिभुज की तीनों भुजाओं की लंबाई भरें।"
+  },
+  quad: {
+    name: "अनियमित चतुर्भुज", desc: "4 भुजाएं + विकर्ण",
+    svg: `<polygon points="22,25 98,32 92,95 18,88" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+          <line x1="22" y1="25" x2="92" y2="95" stroke="#e53935" stroke-width="2" stroke-dasharray="5,4"/>`,
+    formula: "दो त्रिभुजों का योग (विकर्ण सहित हीरॉन सूत्र) | विकर्ण न होने पर ब्रह्मगुप्त सूत्र (अधिकतम संभावित रकबा)",
+    fields: [
+      ["n", "उत्तर दिशा की भुजा (ऊपर)", true],
+      ["e", "पूर्व दिशा की भुजा (दाएं)", true],
+      ["s", "दक्षिण दिशा की भुजा (नीचे)", true],
+      ["w", "पश्चिम दिशा की भुजा (बाएं)", true],
+      ["d", "विकर्ण (उत्तर-पश्चिम से दक्षिण-पूर्व)", false]
+    ],
+    hint: "सटीक रकबे के लिए विकर्ण (Diagonal) अवश्य भरें। खाली छोड़ने पर अधिकतम संभावित क्षेत्रफल निकलेगा।"
+  },
+  trapezium: {
+    name: "समलंब चतुर्भुज", desc: "2 समांतर भुजाएं + ऊंचाई",
+    svg: `<polygon points="34,28 86,28 104,92 16,92" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+          <line x1="34" y1="28" x2="34" y2="92" stroke="#e53935" stroke-width="2" stroke-dasharray="4,3"/>`,
+    formula: "क्षेत्रफल = ½ × (पहली समांतर भुजा + दूसरी समांतर भुजा) × सीधी ऊंचाई",
+    fields: [
+      ["a", "ऊपर की समांतर भुजा (a)", true],
+      ["b", "नीचे की समांतर भुजा (b)", true],
+      ["h", "दोनों के बीच की सीधी दूरी / ऊंचाई (h)", true]
+    ],
+    hint: "जब आमने-सामने की दो भुजाएं समांतर हों और उनके बीच की सीधी (लंबवत) दूरी पता हो।"
+  },
+  parallelogram: {
+    name: "समांतर चतुर्भुज", desc: "आधार × ऊंचाई",
+    svg: `<polygon points="34,30 106,30 86,90 14,90" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+          <line x1="34" y1="30" x2="34" y2="90" stroke="#e53935" stroke-width="2" stroke-dasharray="4,3"/>`,
+    formula: "क्षेत्रफल = आधार × सीधी ऊंचाई",
+    fields: [
+      ["b", "आधार की लंबाई (Base)", true],
+      ["h", "सीधी / लंबवत ऊंचाई (Height)", true],
+      ["s", "तिरछी भुजा (परिमाप के लिए)", false]
+    ],
+    hint: "तिरछे लेकिन समांतर भुजाओं वाले प्लॉट के लिए आधार और सीधी ऊंचाई भरें।"
+  },
+  rhombus: {
+    name: "समचतुर्भुज", desc: "दोनों विकर्णों से",
+    svg: `<polygon points="60,16 102,60 60,104 18,60" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+          <line x1="60" y1="16" x2="60" y2="104" stroke="#e53935" stroke-width="1.8" stroke-dasharray="4,3"/>
+          <line x1="18" y1="60" x2="102" y2="60" stroke="#e53935" stroke-width="1.8" stroke-dasharray="4,3"/>`,
+    formula: "क्षेत्रफल = ½ × पहला विकर्ण (d₁) × दूसरा विकर्ण (d₂)",
+    fields: [
+      ["d1", "पहला विकर्ण (d₁)", true],
+      ["d2", "दूसरा विकर्ण (d₂)", true]
+    ],
+    hint: "जब चारों भुजाएं बराबर हों लेकिन कोने तिरछे हों, तो दोनों विकर्णों की नाप भरें।"
+  },
+  lshape: {
+    name: "L-आकार का प्लॉट", desc: "कटा हुआ कोना",
+    svg: `<polygon points="20,20 62,20 62,58 100,58 100,98 20,98" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>`,
+    formula: "क्षेत्रफल = (कुल लंबाई × कुल चौड़ाई) − (कटी लंबाई × कटी चौड़ाई)",
+    fields: [
+      ["L", "कुल लंबाई (नीचे की पूरी भुजा)", true],
+      ["W", "कुल चौड़ाई (बाईं पूरी भुजा)", true],
+      ["l2", "कटे हुए भाग की लंबाई (L₂)", true],
+      ["w2", "कटे हुए भाग की चौड़ाई (W₂)", true]
+    ],
+    hint: "L-शेप प्लॉट में कुल लंबाई-चौड़ाई और कटे हुए खाली कोने की लंबाई-चौड़ाई भरें।"
+  },
+  circle: {
+    name: "वृत्त (गोल प्लॉट)", desc: "त्रिज्या (Radius)",
+    svg: `<circle cx="60" cy="60" r="40" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+          <line x1="60" y1="60" x2="100" y2="60" stroke="#e53935" stroke-width="2"/>`,
+    formula: "क्षेत्रफल = π × r²  |  परिधि = 2 × π × r  (π ≈ 3.14159)",
+    fields: [
+      ["r", "त्रिज्या (Radius - केंद्र से किनारे तक)", true]
+    ],
+    hint: "गोल प्लॉट या कुएं/तालाब के क्षेत्रफल के लिए त्रिज्या भरें (त्रिज्या = व्यास ÷ 2)।"
+  },
+  semicircle: {
+    name: "अर्धवृत्त", desc: "आधा गोल प्लॉट",
+    svg: `<path d="M 18 82 A 42 42 0 0 1 102 82 Z" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+          <line x1="60" y1="82" x2="60" y2="40" stroke="#e53935" stroke-width="2"/>`,
+    formula: "क्षेत्रफल = ½ × π × r²  |  परिमाप = (π + 2) × r",
+    fields: [
+      ["r", "त्रिज्या (Radius)", true]
+    ],
+    hint: "अर्धवृत्ताकार प्लॉट की त्रिज्या भरें (सीधी भुजा की लंबाई ÷ 2)।"
+  },
+  sector: {
+    name: "त्रिज्यखंड (कोने का)", desc: "त्रिज्या व कोण (°)",
+    svg: `<path d="M 24 92 L 96 92 A 72 72 0 0 0 46 24 Z" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>`,
+    formula: "क्षेत्रफल = (कोण θ / 360°) × π × r²",
+    fields: [
+      ["r", "त्रिज्या (Radius)", true],
+      ["ang", "केंद्र का कोण (डिग्री में, जैसे 90°)", true, "°"]
+    ],
+    hint: "सड़क के घुमावदार कोने (Pie/Sector) वाले प्लॉट के लिए त्रिज्या और कोण (डिग्री में) भरें।"
+  },
+  ellipse: {
+    name: "दीर्घवृत्त (अंडाकार)", desc: "पूरी लंबाई व चौड़ाई",
+    svg: `<ellipse cx="60" cy="60" rx="44" ry="28" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+          <line x1="16" y1="60" x2="104" y2="60" stroke="#e53935" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="60" y1="32" x2="60" y2="88" stroke="#e53935" stroke-width="1.5" stroke-dasharray="4,3"/>`,
+    formula: "क्षेत्रफल = π × (लंबाई/2) × (चौड़ाई/2)",
+    fields: [
+      ["L", "पूरी लंबाई (Major Axis)", true],
+      ["W", "पूरी चौड़ाई (Minor Axis)", true]
+    ],
+    hint: "अंडाकार (Oval/Ellipse) खेत या तालाब की पूरी लंबाई और पूरी चौड़ाई भरें।"
+  },
+  reg_poly: {
+    name: "नियमित बहुभुज", desc: "5, 6, 8... बराबर भुजाएं",
+    svg: `<polygon points="60,18 98,42 84,92 36,92 22,42" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>`,
+    formula: "क्षेत्रफल = (n × a²) / [4 × tan(180° / n)]",
+    fields: [
+      ["n", "भुजाओं की संख्या (जैसे 5, 6, 8)", true, "भुजाएं"],
+      ["a", "प्रत्येक भुजा की लंबाई", true]
+    ],
+    hint: "जब प्लॉट की सभी भुजाएं (पंचभुज, षट्भुज आदि) बराबर हों।"
+  },
+  custom_draw: {
+    name: "कस्टम शेप (स्वयं ड्रॉ करें)", desc: "ड्रॉ करें + लाइव नाप भरें",
+    isCustom: true,
+    svg: `<polygon points="22,35 72,20 102,55 82,98 30,90 45,62" fill="#dcedc8" stroke="#2e7d32" stroke-width="3" stroke-dasharray="5,3"/>
+          <circle cx="22" cy="35" r="4" fill="#1b5e20"/><circle cx="72" cy="20" r="4" fill="#1b5e20"/>
+          <circle cx="102" cy="55" r="4" fill="#1b5e20"/><circle cx="82" cy="98" r="4" fill="#1b5e20"/>
+          <circle cx="30" cy="90" r="4" fill="#1b5e20"/><circle cx="45" cy="62" r="4" fill="#1b5e20"/>`,
+    formula: "शूलेस सूत्र (Gauss's Shoelace Formula): A = ½ | Σ (xᵢyᵢ₊₁ − xᵢ₊₁yᵢ) |"
+  }
+};
+
+const $ = id => document.getElementById(id);
+let curUnit = "m";
+let curShape = "";
+let curStep = 1;
+let lastSqm = 0;
+let hasReport = false;
+let savedValues = {};
+
+function show(id) {
+  ["step1", "step2", "stepCustom", "step3"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  if (id === "step1") curStep = 1;
+  else if (id === "step2" || id === "stepCustom") curStep = 2;
+  else if (id === "step3") curStep = 3;
+  updateStepNav();
+}
+
+function updateStepNav() {
+  $("navPrevBtn").disabled = (curStep === 1);
+  $("navNextBtn").disabled = (curStep === 3);
+
+  [1, 2, 3].forEach(n => {
+    const p = $("pill" + n);
+    p.classList.remove("active", "done");
+    if (n === curStep) p.classList.add("active");
+    else if (n < curStep || (n === 3 && hasReport) || (n === 2 && curShape)) p.classList.add("done");
+  });
+}
+
+function goPrevStep() {
+  if (curStep === 2) {
+    saveCurrentStep2Inputs();
+    show("step1");
+  } else if (curStep === 3) {
+    openStep2(false);
+  }
+}
+
+function goNextStep() {
+  if (curStep === 1) {
+    openStep2(true);
+  } else if (curStep === 2) {
+    if (curShape === "custom_draw") submitCustomShape();
+    else submitStandardForm();
+  }
+}
+
+[1, 2, 3].forEach(n => {
+  $("pill" + n).onclick = () => {
+    if (n === curStep) return;
+    if (n === 1) {
+      if (curStep === 2) saveCurrentStep2Inputs();
+      show("step1");
+    } else if (n === 2) {
+      openStep2(true);
+    } else if (n === 3) {
+      if (curStep === 1) {
+        if (!validateStep1()) return;
+        curUnit = $("unit").value;
+        if (curShape === "custom_draw") {
+          submitCustomShape();
+        } else {
+          buildStep2Fields();
+          submitStandardForm();
+        }
+      } else if (curStep === 2) {
+        goNextStep();
+      }
+    }
+  };
+});
+
+$("navPrevBtn").onclick = goPrevStep;
+$("navNextBtn").onclick = goNextStep;
+
+function buildShapeGrid() {
+  $("shapeGrid").innerHTML = Object.keys(SHAPES).map(k => {
+    const sh = SHAPES[k];
+    return `
+    <div class="shp ${sh.isCustom ? 'custom-card' : ''}" data-shape="${k}">
+      <svg viewBox="0 0 120 120" width="76" height="76">${sh.svg}</svg>
+      <div class="nm">${sh.name}</div>
+      <div class="ds">${sh.desc}</div>
+    </div>`;
+  }).join("");
+}
+buildShapeGrid();
+
+$("bighaType").onchange = () => {
+  $("customBighaWrap").classList.toggle("hidden", $("bighaType").value !== "custom");
+};
+
+$("shapeGrid").onclick = e => {
+  const c = e.target.closest(".shp");
+  if (!c) return;
+  curShape = c.dataset.shape;
+  document.querySelectorAll(".shp").forEach(x => x.classList.toggle("sel", x === c));
+  $("err1").textContent = "";
+  updateStepNav();
+};
+
+function validateStep1() {
+  const u = $("unit").value;
+  if (!u || !curShape) {
+    $("err1").textContent = "कृपया इकाई और शेप दोनों चुनें।";
+    return false;
+  }
+  if ($("bighaType").value === "custom") {
+    const cb = parseFloat($("customBighaSqm").value);
+    if (!(cb > 0)) {
+      $("err1").textContent = "कस्टम बीघा के लिए 1 बीघा का वर्ग मीटर मान भरें।";
+      return false;
+    }
+  }
+  $("err1").textContent = "";
+  return true;
+}
+
+function saveCurrentStep2Inputs() {
+  if (!curShape || curShape === "custom_draw" || !SHAPES[curShape].fields) return;
+  if (!savedValues[curShape]) savedValues[curShape] = {};
+  for (const [key, , , customUnit] of SHAPES[curShape].fields) {
+    if (customUnit) {
+      const el = $("f_" + key);
+      if (el) savedValues[curShape][key] = el.value;
+    } else {
+      const mEl = $("f_" + key + "_main");
+      const sEl = $("f_" + key + "_sub");
+      if (mEl || sEl) {
+        savedValues[curShape][key] = {
+          main: mEl ? mEl.value : "",
+          sub: sEl ? sEl.value : ""
+        };
+      }
+    }
+  }
+}
+
+function buildStep2Fields() {
+  const sh = SHAPES[curShape];
+  const u = UNIT[curUnit];
+  const saved = savedValues[curShape] || {};
+
+  $("step2Title").textContent = sh.name;
+  $("step2Preview").innerHTML = `<svg viewBox="0 0 120 120" width="90" height="90">${sh.svg}</svg>`;
+  $("hint").innerHTML = `${sh.hint}<br><small style="color:#1565c0"><b>सटीक इनपुट:</b> पहले बॉक्स में <b>${u.name}</b> और सामने वाले बॉक्स में <b>${u.subName}</b> (${u.subHint}) भरें। (1 ${u.name} = ${u.subDiv} ${u.subName})</small>`;
+  $("formulaHint").innerHTML = `<b>सूत्र:</b> ${sh.formula}`;
+
+  $("fields").innerHTML = sh.fields.map(([key, label, req, customUnit]) => {
+    if (customUnit) {
+      const val = typeof saved[key] === "string" ? saved[key] : "";
+      return `
+        <label for="f_${key}">${label} (${customUnit}) ${req ? "" : '<span class="opt">(वैकल्पिक)</span>'}</label>
+        <input type="number" step="any" min="0" id="f_${key}" value="${val}" placeholder="${req ? 'मान भरें' : 'खाली छोड़ सकते हैं'}">
+      `;
+    }
+    const sv = (saved[key] && typeof saved[key] === "object") ? saved[key] : { main: "", sub: "" };
+    return `
+      <label for="f_${key}_main">${label} ${req ? "" : '<span class="opt">(वैकल्पिक)</span>'}</label>
+      <div class="dual-field">
+        <div class="input-unit-wrap">
+          <input type="number" step="any" min="0" id="f_${key}_main" value="${sv.main}" placeholder="${req ? u.name + ' भरें' : 'खाली छोड़ें'}">
+          <span class="unit-tag">${u.name}</span>
+        </div>
+        <div class="input-unit-wrap">
+          <input type="number" step="any" min="0" id="f_${key}_sub" value="${sv.sub}" placeholder="${u.subName} (${u.subHint})">
+          <span class="unit-tag sub">${u.subName}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  sh.fields.forEach(([key, , , customUnit]) => {
+    if (customUnit) {
+      const el = $("f_" + key);
+      if (el) el.addEventListener("input", saveCurrentStep2Inputs);
+    } else {
+      const mEl = $("f_" + key + "_main");
+      const sEl = $("f_" + key + "_sub");
+      if (mEl) mEl.addEventListener("input", saveCurrentStep2Inputs);
+      if (sEl) sEl.addEventListener("input", saveCurrentStep2Inputs);
+    }
+  });
+}
+
+function openStep2(shouldValidate) {
+  if (shouldValidate && !validateStep1()) return;
+  curUnit = $("unit").value || curUnit;
+
+  if (curShape === "custom_draw") {
+    const u = UNIT[curUnit];
+    $("scaleUnitLbl").textContent = u.name;
+    $("sideSubGuide").textContent = `1 ${u.name} = ${u.subDiv} ${u.subName} • बॉक्स में क्लिक करने पर भुजा नारंगी दिखेगी`;
+    $("errCustom").textContent = "";
+    show("stepCustom");
+    initCanvasSize();
+    syncSideInputs(true);
+    drawCustomBoard();
+    updateUndoRedoBtns();
+    return;
+  }
+
+  buildStep2Fields();
+  $("err2").textContent = "";
+  show("step2");
+}
+
+$("nextBtn").onclick = () => openStep2(true);
+$("backBtn").onclick = goPrevStep;
+$("backCustomBtn").onclick = goPrevStep;
+$("editBtn").onclick = goPrevStep;
+$("printBtn").onclick = () => window.print();
+$("newBtn").onclick = () => {
+  $("form").reset();
+  curShape = "";
+  hasReport = false;
+  savedValues = {};
+  resetCustomBoard();
+  document.querySelectorAll(".shp").forEach(x => x.classList.remove("sel"));
+  show("step1");
+};
+
+$("reportBighaSwitch").onchange = () => {
+  if ($("reportBighaSwitch").value === "custom") {
+    const val = prompt("1 बीघा में कितने वर्ग मीटर होते हैं?", $("customBighaSqm").value || "625");
+    const num = parseFloat(val);
+    if (num > 0) {
+      $("customBighaSqm").value = num;
+      $("bighaType").value = "custom";
+    } else {
+      $("reportBighaSwitch").value = $("bighaType").value;
+      return;
+    }
+  } else {
+    $("bighaType").value = $("reportBighaSwitch").value;
+  }
+  renderBighaSection(lastSqm);
+};
+
+// ---------------- मानक शेप गणना ----------------
+$("form").onsubmit = e => {
+  e.preventDefault();
+  submitStandardForm();
+};
+
+function submitStandardForm() {
+  saveCurrentStep2Inputs();
+  const raw = {}, m = {};
+  const sh = SHAPES[curShape];
+  const u = UNIT[curUnit];
+
+  for (const [key, , req, customUnit] of sh.fields) {
+    if (customUnit) {
+      const el = $("f_" + key);
+      const valStr = el ? el.value.trim() : ((savedValues[curShape] && savedValues[curShape][key]) || "").trim();
+      if (!req && valStr === "") continue;
+      const v = parseFloat(valStr);
+      if (!(v > 0)) {
+        if (curStep !== 2) show("step2");
+        $("err2").textContent = "सभी आवश्यक नापों में 0 से बड़ी संख्या भरें।";
+        return;
+      }
+      raw[key] = v;
+      m[key] = v;
+    } else {
+      const mEl = $("f_" + key + "_main");
+      const sEl = $("f_" + key + "_sub");
+      const sv = (savedValues[curShape] && savedValues[curShape][key]) || { main: "", sub: "" };
+      const mStr = mEl ? mEl.value.trim() : (sv.main || "").trim();
+      const sStr = sEl ? sEl.value.trim() : (sv.sub || "").trim();
+
+      if (!req && mStr === "" && sStr === "") continue;
+      const mv = mStr === "" ? 0 : parseFloat(mStr);
+      const subV = sStr === "" ? 0 : parseFloat(sStr);
+      if (isNaN(mv) || isNaN(subV) || mv < 0 || subV < 0) {
+        if (curStep !== 2) show("step2");
+        $("err2").textContent = "कृपया सही धनात्मक संख्या भरें।";
+        return;
+      }
+      const totalU = mv + subV / u.subDiv;
+      if (!(totalU > 0)) {
+        if (curStep !== 2) show("step2");
+        $("err2").textContent = "सभी आवश्यक नापों में 0 से बड़ा मान भरें।";
+        return;
+      }
+      raw[key] = totalU;
+      m[key] = totalU * u.toM;
+    }
+  }
+
+  let isAutoDiag = false;
+  if (curShape === "quad") {
+    const sides = [m.n, m.e, m.s, m.w];
+    const total = sides.reduce((a, b) => a + b, 0);
+    if (Math.max(...sides) * 2 >= total) {
+      if (curStep !== 2) show("step2");
+      $("err2").textContent = "सबसे बड़ी भुजा बाकी तीन भुजाओं के जोड़ से छोटी होनी चाहिए।";
+      return;
+    }
+    if (!m.d) {
+      m.d = autoDiagonal(m.n, m.e, m.s, m.w);
+      raw.d = m.d / u.toM;
+      isAutoDiag = true;
+    } else {
+      const v1 = (m.n + m.e > m.d) && (m.n + m.d > m.e) && (m.e + m.d > m.n);
+      const v2 = (m.s + m.w > m.d) && (m.s + m.d > m.w) && (m.w + m.d > m.s);
+      if (!v1 || !v2) {
+        if (curStep !== 2) show("step2");
+        $("err2").textContent = "दिया गया विकर्ण इन भुजाओं के साथ वैध चतुर्भुज नहीं बनाता।";
+        return;
+      }
+    }
+  }
+
+  const g = geometry(curShape, m, raw, isAutoDiag);
+  if (g.error) {
+    if (curStep !== 2) show("step2");
+    $("err2").textContent = g.error;
+    return;
+  }
+  $("err2").textContent = "";
+  hasReport = true;
+  renderReport(g, raw);
+  show("step3");
+}
+
+function geometry(shape, m, raw, isAutoDiag) {
+  const fU = val => formatUnitVal(val, curUnit);
+  const toU = x => x / UNIT[curUnit].toM;
+
+  switch (shape) {
+    case "rect":
+      return {
+        area: m.l * m.b,
+        perimeter: 2 * (m.l + m.b),
+        pts: [[0, m.b], [m.l, m.b], [m.l, 0], [0, 0]],
+        edges: [
+          [0, 1, `लंबाई: ${fU(raw.l)}`],
+          [1, 2, `चौड़ाई: ${fU(raw.b)}`],
+          [2, 3, `लंबाई: ${fU(raw.l)}`],
+          [3, 0, `चौड़ाई: ${fU(raw.b)}`]
+        ]
+      };
+    case "right_tri": {
+      const hyp = Math.hypot(m.b, m.h);
+      return {
+        area: 0.5 * m.b * m.h,
+        perimeter: m.b + m.h + hyp,
+        pts: [[0, 0], [m.b, 0], [0, m.h]],
+        edges: [
+          [0, 1, `आधार: ${fU(raw.b)}`],
+          [1, 2, `कर्ण: ${fU(toU(hyp))}`],
+          [2, 0, `ऊंचाई: ${fU(raw.h)}`]
+        ]
+      };
+    }
+    case "tri": {
+      const A = m.a, B = m.b, C = m.c;
+      if (A + B <= C || A + C <= B || B + C <= A) {
+        return { error: "ये तीनों भुजाएं एक वैध त्रिभुज नहीं बनातीं। किसी भी दो भुजाओं का जोड़ तीसरी से बड़ा होना चाहिए।" };
+      }
+      const x = (C * C + A * A - B * B) / (2 * A);
+      const y = Math.sqrt(Math.max(0, C * C - x * x));
+      const s = (A + B + C) / 2;
+      return {
+        area: Math.sqrt(s * (s - A) * (s - B) * (s - C)),
+        perimeter: A + B + C,
+        pts: [[0, 0], [A, 0], [x, y]],
+        edges: [
+          [0, 1, `A: ${fU(raw.a)}`],
+          [1, 2, `B: ${fU(raw.b)}`],
+          [2, 0, `C: ${fU(raw.c)}`]
+        ]
+      };
+    }
+    case "quad":
+      return quadGeom(m.n, m.e, m.s, m.w, m.d, raw, isAutoDiag);
+    case "trapezium": {
+      const diff = (m.b - m.a) / 2;
+      const side = Math.hypot(diff, m.h);
+      return {
+        area: 0.5 * (m.a + m.b) * m.h,
+        perimeter: m.a + m.b + 2 * side,
+        pts: [[diff, m.h], [diff + m.a, m.h], [m.b, 0], [0, 0]],
+        edges: [
+          [0, 1, `a: ${fU(raw.a)}`],
+          [2, 3, `b: ${fU(raw.b)}`]
+        ],
+        auxLine: { p1: [diff, m.h], p2: [diff, 0], text: `h: ${fU(raw.h)}` }
+      };
+    }
+    case "parallelogram": {
+      if (m.s && m.s < m.h) {
+        return { error: "तिरछी भुजा, सीधी ऊंचाई (h) से छोटी नहीं हो सकती।" };
+      }
+      const shift = m.s ? Math.sqrt(Math.max(0, m.s * m.s - m.h * m.h)) : m.b * 0.25;
+      return {
+        area: m.b * m.h,
+        perimeter: m.s ? 2 * (m.b + m.s) : null,
+        pts: [[shift, m.h], [shift + m.b, m.h], [m.b, 0], [0, 0]],
+        edges: [
+          [2, 3, `आधार: ${fU(raw.b)}`],
+          ...(m.s ? [[1, 2, `भुजा: ${fU(raw.s)}`]] : [])
+        ],
+        auxLine: { p1: [shift, m.h], p2: [shift, 0], text: `ऊंचाई: ${fU(raw.h)}` }
+      };
+    }
+    case "rhombus": {
+      const side = Math.hypot(m.d1 / 2, m.d2 / 2);
+      return {
+        area: 0.5 * m.d1 * m.d2,
+        perimeter: 4 * side,
+        pts: [[0, m.d2 / 2], [m.d1 / 2, 0], [0, -m.d2 / 2], [-m.d1 / 2, 0]],
+        edges: [[0, 1, `भुजा: ${fU(toU(side))}`]],
+        diags: [
+          { a: 3, b: 1, text: `d₁: ${fU(raw.d1)}` },
+          { a: 0, b: 2, text: `d₂: ${fU(raw.d2)}` }
+        ]
+      };
+    }
+    case "lshape": {
+      if (m.l2 >= m.L || m.w2 >= m.W) {
+        return { error: "कटे हुए भाग की लंबाई और चौड़ाई, कुल लंबाई और चौड़ाई से छोटी होनी चाहिए।" };
+      }
+      return {
+        area: m.L * m.W - m.l2 * m.w2,
+        perimeter: 2 * (m.L + m.W),
+        pts: [
+          [0, m.W],
+          [m.L - m.l2, m.W],
+          [m.L - m.l2, m.W - m.w2],
+          [m.L, m.W - m.w2],
+          [m.L, 0],
+          [0, 0]
+        ],
+        edges: [
+          [0, 1, `${fU(toU(m.L - m.l2))}`],
+          [1, 2, `W₂: ${fU(raw.w2)}`],
+          [2, 3, `L₂: ${fU(raw.l2)}`],
+          [3, 4, `${fU(toU(m.W - m.w2))}`],
+          [4, 5, `L: ${fU(raw.L)}`],
+          [5, 0, `W: ${fU(raw.W)}`]
+        ]
+      };
+    }
+    case "circle":
+      return {
+        area: Math.PI * m.r * m.r,
+        perimeter: 2 * Math.PI * m.r,
+        customSvg: `
+          <svg viewBox="0 0 340 220" width="100%" style="max-width:340px">
+            <circle cx="170" cy="110" r="80" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/>
+            <line x1="170" y1="110" x2="250" y2="110" stroke="#e53935" stroke-width="2"/>
+            <circle cx="170" cy="110" r="3.5" fill="#1565c0"/>
+            <text x="210" y="100" text-anchor="middle" font-size="11.5" font-weight="600" fill="#c62828">r = ${fU(raw.r)}</text>
+          </svg>`
+      };
+    case "semicircle":
+      return {
+        area: 0.5 * Math.PI * m.r * m.r,
+        perimeter: (Math.PI + 2) * m.r,
+        customSvg: `
+          <svg viewBox="0 0 340 200" width="100%" style="max-width:340px">
+            <path d="M 70 150 A 100 100 0 0 1 270 150 Z" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/>
+            <line x1="170" y1="150" x2="170" y2="50" stroke="#e53935" stroke-width="2" stroke-dasharray="5,4"/>
+            <text x="170" y="172" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0d47a1">व्यास: ${fU(raw.r * 2)}</text>
+            <text x="180" y="108" font-size="11.5" font-weight="600" fill="#c62828">r = ${fU(raw.r)}</text>
+          </svg>`
+      };
+    case "sector": {
+      if (m.ang <= 0 || m.ang >= 360) {
+        return { error: "कोण 0° से बड़ा और 360° से छोटा होना चाहिए।" };
+      }
+      const rad = (m.ang * Math.PI) / 180;
+      const arcLen = m.r * rad;
+      const R = 82, cx = 160, cy = 125;
+      const x1 = cx + R, y1 = cy;
+      const x2 = cx + R * Math.cos(-rad), y2 = cy + R * Math.sin(-rad);
+      const largeArc = m.ang > 180 ? 1 : 0;
+      return {
+        area: (m.ang / 360) * Math.PI * m.r * m.r,
+        perimeter: 2 * m.r + arcLen,
+        customSvg: `
+          <svg viewBox="0 0 340 230" width="100%" style="max-width:340px">
+            <path d="M ${cx} ${cy} L ${x1} ${y1} A ${R} ${R} 0 ${largeArc} 0 ${x2.toFixed(1)} ${y2.toFixed(1)} Z"
+              fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/>
+            <text x="${cx + 42}" y="${cy + 18}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0d47a1">r = ${fU(raw.r)}</text>
+            <text x="${cx - 10}" y="${cy - 10}" text-anchor="end" font-size="12" font-weight="700" fill="#c62828">${raw.ang}°</text>
+          </svg>`
+      };
+    }
+    case "ellipse": {
+      const a = m.L / 2, b = m.W / 2;
+      const h = Math.pow((a - b) / (a + b), 2);
+      const perim = Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
+      return {
+        area: Math.PI * a * b,
+        perimeter: perim,
+        customSvg: `
+          <svg viewBox="0 0 360 210" width="100%" style="max-width:360px">
+            <ellipse cx="180" cy="105" rx="110" ry="65" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/>
+            <line x1="70" y1="105" x2="290" y2="105" stroke="#e53935" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <line x1="180" y1="40" x2="180" y2="170" stroke="#e53935" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <text x="180" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0d47a1">लंबाई: ${fU(raw.L)} | चौड़ाई: ${fU(raw.W)}</text>
+          </svg>`
+      };
+    }
+    case "reg_poly": {
+      const n = Math.round(m.n);
+      if (n < 3 || n > 50 || Math.abs(n - m.n) > 1e-6) {
+        return { error: "भुजाओं की संख्या 3 से 50 के बीच एक पूर्णांक (जैसे 5, 6, 8) होनी चाहिए।" };
+      }
+      const area = (n * m.a * m.a) / (4 * Math.tan(Math.PI / n));
+      const R = m.a / (2 * Math.sin(Math.PI / n));
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const ang = Math.PI / 2 + (2 * Math.PI * i) / n;
+        pts.push([R * Math.cos(ang), R * Math.sin(ang)]);
+      }
+      const edges = [[0, 1, `भुजा: ${fU(raw.a)} (×${n})`]];
+      return { area, perimeter: n * m.a, pts, edges };
+    }
+  }
+}
+
+function autoDiagonal(N, E, S, W) {
+  let cosNE = (N * N + E * E - S * S - W * W) / (2 * (N * E + S * W));
+  cosNE = Math.max(-1, Math.min(1, cosNE));
+  return Math.sqrt(N * N + E * E - 2 * N * E * cosNE);
+}
+
+function quadGeom(N, E, S, W, D, raw, isAutoDiag) {
+  const fU = val => formatUnitVal(val, curUnit);
+  const x1 = (N * N + D * D - E * E) / (2 * D);
+  const y1s = N * N - x1 * x1;
+  const x2 = (W * W + D * D - S * S) / (2 * D);
+  const y2s = W * W - x2 * x2;
+
+  if (y1s <= 0 || y2s <= 0) {
+    return { error: "ये भुजाएं और विकर्ण एक वैध खेत नहीं बनाते। सभी नापें दोबारा जांचें।" };
+  }
+  const y1 = Math.sqrt(y1s);
+  const y2 = Math.sqrt(y2s);
+  const area = 0.5 * D * (y1 + y2);
+
+  const rawPts = [[0, 0], [x1, y1], [D, 0], [x2, -y2]];
+  const angle = Math.atan2(y1, x1);
+  const cosA = Math.cos(-angle), sinA = Math.sin(-angle);
+  const pts = rawPts.map(([x, y]) => [x * cosA - y * sinA, x * sinA + y * cosA]);
+
+  return {
+    area,
+    perimeter: N + E + S + W,
+    pts,
+    isAutoDiag,
+    edges: [
+      [0, 1, `उत्तर: ${fU(raw.n)}`],
+      [1, 2, `पूर्व: ${fU(raw.e)}`],
+      [2, 3, `दक्षिण: ${fU(raw.s)}`],
+      [3, 0, `पश्चिम: ${fU(raw.w)}`]
+    ],
+    diags: [{ a: 0, b: 2, text: `विकर्ण: ${fU(raw.d)}` }]
+  };
+}
+
+// =========================================================================
+// कस्टम शेप ड्रॉइंग बोर्ड + Undo/Redo + डायनामिक दोहरे (मुख्य + उप-इकाई) फील्ड
+// =========================================================================
+const canvas = $("drawCanvas");
+const ctx = canvas.getContext("2d");
+const GRID_PX = 40;
+let customPts = [];
+let customClosed = false;
+let userLockedEdges = {};
+let activeEdgeIdx = -1;
+let dragIdx = -1;
+let didDragMove = false;
+let viewOriginX = 0, viewOriginY = 0;
+
+let customHistory = [{ pts: [], closed: false, locked: {} }];
+let customHistIdx = 0;
+
+function pushCustomHistory() {
+  const snap = {
+    pts: customPts.map(p => ({ x: p.x, y: p.y })),
+    closed: customClosed,
+    locked: { ...userLockedEdges }
+  };
+  customHistory = customHistory.slice(0, customHistIdx + 1);
+  customHistory.push(snap);
+  if (customHistory.length > 60) customHistory.shift();
+  else customHistIdx++;
+  updateUndoRedoBtns();
+}
+
+function restoreCustomHistory(idx) {
+  if (idx < 0 || idx >= customHistory.length) return;
+  customHistIdx = idx;
+  const snap = customHistory[idx];
+  customPts = snap.pts.map(p => ({ x: p.x, y: p.y }));
+  customClosed = snap.closed;
+  userLockedEdges = { ...snap.locked };
+  activeEdgeIdx = -1;
+  $("errCustom").textContent = "";
+  syncSideInputs(true);
+  drawCustomBoard();
+  updateUndoRedoBtns();
+}
+
+function updateUndoRedoBtns() {
+  $("undoPtBtn").disabled = (customHistIdx <= 0);
+  $("redoPtBtn").disabled = (customHistIdx >= customHistory.length - 1);
+}
+
+function resetCustomBoard() {
+  customPts = [];
+  customClosed = false;
+  userLockedEdges = {};
+  activeEdgeIdx = -1;
+  viewOriginX = 0;
+  viewOriginY = 0;
+  customHistory = [{ pts: [], closed: false, locked: {} }];
+  customHistIdx = 0;
+  updateUndoRedoBtns();
+}
+
+function getScale() {
+  const s = parseFloat($("gridScale").value);
+  return s > 0 ? s : 10;
+}
+function getPxPerUnit() { return GRID_PX / getScale(); }
+function worldToScreen(pt) {
+  const ppu = getPxPerUnit();
+  return { x: (pt.x - viewOriginX) * ppu, y: (pt.y - viewOriginY) * ppu };
+}
+function screenToWorld(px, py) {
+  const ppu = getPxPerUnit();
+  return { x: viewOriginX + px / ppu, y: viewOriginY + py / ppu };
+}
+function vertexName(i) {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  return i < 26 ? letters[i] : "P" + (i + 1);
+}
+
+function initCanvasSize() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(300, Math.floor(rect.width));
+  const h = 360;
+  if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+}
+window.addEventListener("resize", () => {
+  if (!$("stepCustom").classList.contains("hidden")) {
+    initCanvasSize();
+    drawCustomBoard();
+  }
+});
+
+function getPointerPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+function snapWorldPos(wp) {
+  if (!$("snapGrid").checked) return wp;
+  const step = getScale() / 2;
+  return { x: Math.round(wp.x / step) * step, y: Math.round(wp.y / step) * step };
+}
+function findPointNearScreen(sp, rad = 15) {
+  for (let i = 0; i < customPts.length; i++) {
+    const p = worldToScreen(customPts[i]);
+    if (Math.hypot(p.x - sp.x, p.y - sp.y) <= rad) return i;
+  }
+  return -1;
+}
+function getEdgeCount() {
+  if (customPts.length < 2) return 0;
+  return customClosed ? customPts.length : customPts.length - 1;
+}
+function getEdgeLen(i) {
+  const a = customPts[i], b = customPts[(i + 1) % customPts.length];
+  return Math.hypot(b.x - a.x, b.y - a.y);
+}
+
+function getSideInputTotal(i) {
+  const mEl = $(`side_in_${i}_main`);
+  const sEl = $(`side_in_${i}_sub`);
+  const mv = mEl && mEl.value.trim() !== "" ? parseFloat(mEl.value) : 0;
+  const sv = sEl && sEl.value.trim() !== "" ? parseFloat(sEl.value) : 0;
+  if (isNaN(mv) || isNaN(sv) || mv < 0 || sv < 0) return NaN;
+  return mv + sv / UNIT[curUnit].subDiv;
+}
+
+function fitViewToPolygon(force = false) {
+  if (customPts.length < 2) return;
+  const rect = canvas.getBoundingClientRect();
+  const W = rect.width || 600, H = rect.height || 360;
+  const pad = 55;
+
+  if (!force) {
+    let allInside = true;
+    for (const p of customPts) {
+      const s = worldToScreen(p);
+      if (s.x < 24 || s.x > W - 24 || s.y < 24 || s.y > H - 24) { allInside = false; break; }
+    }
+    if (allInside) return;
+  }
+
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const p of customPts) {
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  }
+  const bw = Math.max(1e-3, maxX - minX);
+  const bh = Math.max(1e-3, maxY - minY);
+  const neededPpu = Math.min((W - 2 * pad) / bw, (H - 2 * pad) / bh);
+  const newScale = +(GRID_PX / neededPpu).toPrecision(3);
+  $("gridScale").value = Math.max(0.1, newScale);
+
+  const ppu = getPxPerUnit();
+  viewOriginX = (minX + maxX) / 2 - (W / 2) / ppu;
+  viewOriginY = (minY + maxY) / 2 - (H / 2) / ppu;
+}
+
+function syncSideInputs(rebuild = false, skipIdx = -1) {
+  const count = getEdgeCount();
+  const box = $("sideInputsBox");
+  const grid = $("sideInputsGrid");
+  const u = UNIT[curUnit];
+
+  if (count === 0) {
+    box.classList.add("hidden");
+    grid.innerHTML = "";
+    return;
+  }
+  box.classList.remove("hidden");
+
+  if (rebuild || grid.children.length !== count) {
+    grid.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const aName = vertexName(i);
+      const bName = vertexName((i + 1) % customPts.length);
+      const { main, sub } = splitUnit(getEdgeLen(i), curUnit);
+      const locked = userLockedEdges[i] ? `<span class="lock-dot">सेट</span>` : "";
+      const item = document.createElement("div");
+      item.className = "side-item" + (activeEdgeIdx === i ? " active-edge" : "");
+      item.id = `side_card_${i}`;
+      item.innerHTML = `
+        <div class="side-lbl">
+          <span>भुजा ${i + 1} (${aName}–${bName})</span>
+          ${locked}
+        </div>
+        <div class="dual-in-sm">
+          <div class="mini-wrap">
+            <span>${u.name}</span>
+            <input type="number" step="any" min="0" id="side_in_${i}_main" value="${main}">
+          </div>
+          <div class="mini-wrap">
+            <span>${u.subName} (${u.subHint})</span>
+            <input type="number" step="any" min="0" id="side_in_${i}_sub" value="${sub}">
+          </div>
+        </div>
+      `;
+      grid.appendChild(item);
+
+      const mInp = item.querySelector(`#side_in_${i}_main`);
+      const sInp = item.querySelector(`#side_in_${i}_sub`);
+      [mInp, sInp].forEach(inp => {
+        inp.addEventListener("focus", () => {
+          activeEdgeIdx = i;
+          updateActiveEdgeUI();
+          drawCustomBoard();
+        });
+        inp.addEventListener("blur", () => {
+          setTimeout(() => {
+            if (document.activeElement !== mInp && document.activeElement !== sInp && activeEdgeIdx === i) {
+              activeEdgeIdx = -1;
+              updateActiveEdgeUI();
+              drawCustomBoard();
+            }
+          }, 10);
+        });
+        inp.addEventListener("input", () => {
+          const total = getSideInputTotal(i);
+          if (total > 0) applyLiveSideLength(i, total);
+        });
+        inp.addEventListener("change", () => {
+          const total = getSideInputTotal(i);
+          if (total > 0) pushCustomHistory();
+        });
+      });
+    }
+  } else {
+    for (let i = 0; i < count; i++) {
+      if (i === skipIdx) continue;
+      const mInp = $(`side_in_${i}_main`);
+      const sInp = $(`side_in_${i}_sub`);
+      if (mInp && sInp && document.activeElement !== mInp && document.activeElement !== sInp) {
+        const { main, sub } = splitUnit(getEdgeLen(i), curUnit);
+        mInp.value = main;
+        sInp.value = sub;
+      }
+      const card = $("side_card_" + i);
+      if (card) {
+        const lbl = card.querySelector(".side-lbl");
+        const aName = vertexName(i);
+        const bName = vertexName((i + 1) % customPts.length);
+        const locked = userLockedEdges[i] ? `<span class="lock-dot">सेट</span>` : "";
+        lbl.innerHTML = `<span>भुजा ${i + 1} (${aName}–${bName})</span>${locked}`;
+      }
+    }
+  }
+}
+
+function updateActiveEdgeUI() {
+  const count = getEdgeCount();
+  for (let i = 0; i < count; i++) {
+    const card = $("side_card_" + i);
+    if (card) card.classList.toggle("active-edge", i === activeEdgeIdx);
+  }
+}
+
+function applyLiveSideLength(edgeIdx, newLen) {
+  const n = customPts.length;
+  if (n < 2) return;
+  userLockedEdges[edgeIdx] = true;
+
+  if (!customClosed) {
+    const a = customPts[edgeIdx], b = customPts[edgeIdx + 1];
+    let dx = b.x - a.x, dy = b.y - a.y;
+    let curLen = Math.hypot(dx, dy);
+    if (curLen < 1e-6) { dx = 1; dy = 0; curLen = 1; }
+    const shiftX = a.x + (dx / curLen) * newLen - b.x;
+    const shiftY = a.y + (dy / curLen) * newLen - b.y;
+    for (let k = edgeIdx + 1; k < n; k++) {
+      customPts[k].x += shiftX;
+      customPts[k].y += shiftY;
+    }
+    $("errCustom").textContent = "";
+    fitViewToPolygon(false);
+    syncSideInputs(false, edgeIdx);
+    drawCustomBoard();
+    return;
+  }
+
+  const targets = [];
+  for (let i = 0; i < n; i++) {
+    if (i === edgeIdx) targets.push(newLen);
+    else {
+      const v = getSideInputTotal(i);
+      targets.push(v > 0 ? v : getEdgeLen(i));
+    }
+  }
+
+  const total = targets.reduce((s, v) => s + v, 0);
+  if (Math.max(...targets) * 2 >= total) {
+    $("errCustom").textContent = "ध्यान दें: सबसे बड़ी भुजा बाकी सभी भुजाओं के जोड़ से छोटी होनी चाहिए, तभी बंद आकृति बन सकती है।";
+    return;
+  }
+  $("errCustom").textContent = "";
+
+  const oldCx = customPts.reduce((s, p) => s + p.x, 0) / n;
+  const oldCy = customPts.reduce((s, p) => s + p.y, 0) / n;
+
+  for (let it = 0; it < 220; it++) {
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const a = customPts[i], b = customPts[j];
+      let dx = b.x - a.x, dy = b.y - a.y;
+      let d = Math.hypot(dx, dy);
+      if (d < 1e-6) { dx = 1e-3; dy = 0; d = 1e-3; }
+      const diff = (d - targets[i]) / d;
+      const w = (i === edgeIdx || userLockedEdges[i]) ? 0.5 : 0.35;
+      a.x += dx * diff * w; a.y += dy * diff * w;
+      b.x -= dx * diff * w; b.y -= dy * diff * w;
+    }
+  }
+
+  {
+    const j = (edgeIdx + 1) % n;
+    const a = customPts[edgeIdx], b = customPts[j];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const diff = (d - newLen) / d;
+    a.x += dx * diff * 0.5; a.y += dy * diff * 0.5;
+    b.x -= dx * diff * 0.5; b.y -= dy * diff * 0.5;
+  }
+
+  const newCx = customPts.reduce((s, p) => s + p.x, 0) / n;
+  const newCy = customPts.reduce((s, p) => s + p.y, 0) / n;
+  for (const p of customPts) { p.x += (oldCx - newCx); p.y += (oldCy - newCy); }
+
+  fitViewToPolygon(false);
+  syncSideInputs(false, edgeIdx);
+  drawCustomBoard();
+}
+
+canvas.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  const sp = getPointerPos(e);
+  const hit = findPointNearScreen(sp, 16);
+
+  if (!customClosed && hit === 0 && customPts.length >= 3) {
+    customClosed = true;
+    $("errCustom").textContent = "";
+    pushCustomHistory();
+    syncSideInputs(true);
+    drawCustomBoard();
+    return;
+  }
+
+  if (hit !== -1) {
+    dragIdx = hit;
+    didDragMove = false;
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+
+  if (customClosed) return;
+
+  const wp = snapWorldPos(screenToWorld(sp.x, sp.y));
+  customPts.push(wp);
+  $("errCustom").textContent = "";
+  pushCustomHistory();
+  syncSideInputs(true);
+  drawCustomBoard();
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (dragIdx === -1) return;
+  e.preventDefault();
+  didDragMove = true;
+  const rect = canvas.getBoundingClientRect();
+  let sp = getPointerPos(e);
+  sp.x = Math.max(10, Math.min(rect.width - 10, sp.x));
+  sp.y = Math.max(10, Math.min(rect.height - 10, sp.y));
+  customPts[dragIdx] = snapWorldPos(screenToWorld(sp.x, sp.y));
+
+  const n = customPts.length;
+  delete userLockedEdges[dragIdx];
+  delete userLockedEdges[(dragIdx - 1 + n) % n];
+
+  syncSideInputs(false);
+  drawCustomBoard();
+});
+
+function finishDrag() {
+  if (dragIdx !== -1 && didDragMove) pushCustomHistory();
+  dragIdx = -1;
+  didDragMove = false;
+}
+canvas.addEventListener("pointerup", finishDrag);
+canvas.addEventListener("pointercancel", finishDrag);
+
+$("gridScale").oninput = () => drawCustomBoard();
+$("fitViewBtn").onclick = () => { fitViewToPolygon(true); drawCustomBoard(); };
+$("undoPtBtn").onclick = () => restoreCustomHistory(customHistIdx - 1);
+$("redoPtBtn").onclick = () => restoreCustomHistory(customHistIdx + 1);
+$("clearPtBtn").onclick = () => {
+  if (customPts.length === 0) return;
+  customPts = [];
+  customClosed = false;
+  userLockedEdges = {};
+  activeEdgeIdx = -1;
+  pushCustomHistory();
+  $("errCustom").textContent = "";
+  syncSideInputs(true);
+  drawCustomBoard();
+};
+$("closePolyBtn").onclick = () => {
+  if (customPts.length < 3) {
+    $("errCustom").textContent = "आकृति बंद करने के लिए कम से कम 3 कोने बनाएं।";
+    return;
+  }
+  if (!customClosed) {
+    customClosed = true;
+    pushCustomHistory();
+  }
+  $("errCustom").textContent = "";
+  syncSideInputs(true);
+  drawCustomBoard();
+};
+
+function segmentsIntersect(a, b, c, d) {
+  const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
+  return (ccw(a, c, d) !== ccw(b, c, d)) && (ccw(a, b, c) !== ccw(a, b, d));
+}
+function isSelfIntersecting(pts) {
+  const n = pts.length;
+  if (n < 4) return false;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      const c = pts[j], d = pts[(j + 1) % n];
+      if (segmentsIntersect(a, b, c, d)) return true;
+    }
+  }
+  return false;
+}
+
+function calcCustomMetrics() {
+  let perimU = 0;
+  const count = getEdgeCount();
+  for (let i = 0; i < count; i++) perimU += getEdgeLen(i);
+
+  let areaU = 0;
+  if (customPts.length >= 3) {
+    let sum = 0;
+    for (let i = 0; i < customPts.length; i++) {
+      const a = customPts[i], b = customPts[(i + 1) % customPts.length];
+      sum += a.x * b.y - b.x * a.y;
+    }
+    areaU = Math.abs(sum) / 2;
+  }
+  return { perimU, areaU };
+}
+
+function drawCustomBoard() {
+  const rect = canvas.getBoundingClientRect();
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const ppu = getPxPerUnit();
+  const offX = ((-viewOriginX * ppu) % GRID_PX + GRID_PX) % GRID_PX;
+  const offY = ((-viewOriginY * ppu) % GRID_PX + GRID_PX) % GRID_PX;
+
+  ctx.strokeStyle = "#f1f4f8";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = offX % (GRID_PX / 2); x <= W; x += GRID_PX / 2) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+  for (let y = offY % (GRID_PX / 2); y <= H; y += GRID_PX / 2) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+
+  ctx.strokeStyle = "#dce3ea";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = offX; x <= W; x += GRID_PX) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+  for (let y = offY; y <= H; y += GRID_PX) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+
+  const uName = UNIT[curUnit].name;
+  const scrPts = customPts.map(worldToScreen);
+
+  if (scrPts.length > 0) {
+    if (scrPts.length >= 3) {
+      ctx.beginPath();
+      ctx.moveTo(scrPts[0].x, scrPts[0].y);
+      for (let i = 1; i < scrPts.length; i++) ctx.lineTo(scrPts[i].x, scrPts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = customClosed ? "rgba(21,101,192,0.15)" : "rgba(46,125,50,0.08)";
+      ctx.fill();
+    }
+
+    const segCount = getEdgeCount();
+    for (let i = 0; i < segCount; i++) {
+      const a = scrPts[i], b = scrPts[(i + 1) % scrPts.length];
+      const isAct = (i === activeEdgeIdx);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = isAct ? "#e65100" : "#1565c0";
+      ctx.lineWidth = isAct ? 4 : 2.5;
+      ctx.stroke();
+    }
+
+    ctx.font = "600 10.5px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < segCount; i++) {
+      const a = scrPts[i], b = scrPts[(i + 1) % scrPts.length];
+      const txt = formatUnitVal(getEdgeLen(i), curUnit);
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const isAct = (i === activeEdgeIdx);
+      const tw = ctx.measureText(txt).width + 10;
+      ctx.fillStyle = isAct ? "#fff3e0" : "rgba(255,255,255,0.92)";
+      ctx.fillRect(mx - tw / 2, my - 9, tw, 18);
+      if (isAct) {
+        ctx.strokeStyle = "#e65100";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(mx - tw / 2, my - 9, tw, 18);
+      }
+      ctx.fillStyle = isAct ? "#bf360c" : "#0d47a1";
+      ctx.fillText(txt, mx, my);
+    }
+
+    scrPts.forEach((p, idx) => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, idx === 0 ? 8 : 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = idx === 0 ? "#2e7d32" : "#1565c0";
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = "700 10px Arial, sans-serif";
+      ctx.fillStyle = "#fff";
+      ctx.fillText(vertexName(idx), p.x, p.y + 0.5);
+    });
+  }
+
+  const { perimU, areaU } = calcCustomMetrics();
+  $("livePts").textContent = `कोने: ${customPts.length}${customClosed ? " (बंद)" : ""}`;
+  $("livePerim").textContent = `परिमाप: ${formatUnitVal(perimU, curUnit)}`;
+  $("liveArea").textContent = `क्षेत्रफल: ${areaU.toFixed(2)} वर्ग ${uName}`;
+}
+
+function submitCustomShape() {
+  if (customPts.length < 3) {
+    if (curStep !== 2) { show("stepCustom"); initCanvasSize(); drawCustomBoard(); }
+    $("errCustom").textContent = "कृपया कम से कम 3 कोने बनाकर आकृति तैयार करें।";
+    return;
+  }
+  if (!customClosed) {
+    customClosed = true;
+    pushCustomHistory();
+    syncSideInputs(true);
+    drawCustomBoard();
+  }
+  if (isSelfIntersecting(customPts)) {
+    if (curStep !== 2) { show("stepCustom"); initCanvasSize(); drawCustomBoard(); }
+    $("errCustom").textContent = "आकृति की रेखाएं आपस में कट रही हैं। कृपया बिंदुओं को खींचकर सही करें।";
+    return;
+  }
+
+  const { perimU, areaU } = calcCustomMetrics();
+  if (!(areaU > 0)) {
+    if (curStep !== 2) { show("stepCustom"); initCanvasSize(); drawCustomBoard(); }
+    $("errCustom").textContent = "यह एक वैध क्षेत्रफल नहीं बनाती। कृपया कोने अलग-अलग रखें।";
+    return;
+  }
+
+  const toM = UNIT[curUnit].toM;
+  const ptsM = customPts.map(p => [p.x * toM, -p.y * toM]);
+  const edges = [];
+  for (let i = 0; i < customPts.length; i++) {
+    const txt = formatUnitVal(getEdgeLen(i), curUnit);
+    edges.push([i, (i + 1) % customPts.length, `${vertexName(i)}–${vertexName((i + 1) % customPts.length)}: ${txt}`]);
+  }
+
+  const g = { area: areaU * toM * toM, perimeter: perimU * toM, pts: ptsM, edges };
+  $("errCustom").textContent = "";
+  hasReport = true;
+  renderReport(g, {});
+  show("step3");
+}
+
+$("submitCustomBtn").onclick = submitCustomShape;
+
+// =========================================================================
+// रिपोर्ट व SVG ड्रॉइंग
+// =========================================================================
+function renderReport(g, raw) {
+  const u = UNIT[curUnit];
+  const sqm = g.area;
+  lastSqm = sqm;
+  const fmt = (x, d) => x.toLocaleString("en-IN", { maximumFractionDigits: d });
+
+  let info = "";
+  if (curShape === "quad" && g.diags) {
+    const diagTxt = formatUnitVal(raw.d, curUnit);
+    info = g.isAutoDiag
+      ? `<p class="center">विकर्ण (अनुमानित): <b>${diagTxt}</b></p>
+         <p class="hint"><b>ध्यान दें:</b> विकर्ण न भरने के कारण यह इन भुजाओं का <b>अधिकतम संभावित क्षेत्रफल</b> है। असली प्लॉट का रकबा इससे कम हो सकता है।</p>`
+      : `<p class="center"><b>विकर्ण (आपके द्वारा भरा गया):</b> ${diagTxt} (सटीक गणना)</p>`;
+  }
+
+  const perimHtml = g.perimeter
+    ? `<span><b>कुल परिमाप (बाउंड्री):</b> ${formatUnitVal(g.perimeter / u.toM, curUnit)} (${fmt(g.perimeter, 2)} मीटर)</span>`
+    : "";
+
+  const svgHtml = g.customSvg ? g.customSvg : drawSVG(g);
+
+  $("shapeBox").innerHTML = `
+    <div class="stat-strip">
+      <span><b>शेप:</b> ${SHAPES[curShape].name}</span>
+      <span><b>माप इकाई:</b> ${u.name} + ${u.subName}</span>
+      ${perimHtml}
+    </div>
+    <div class="svgbox">${svgHtml}</div>
+    ${info}
+  `;
+
+  const sqft    = sqm * 10.7639104167;
+  const sqyd    = sqm / 0.83612736;
+  const decimal = sqm / 40.468564224;
+  const acre    = sqm / 4046.8564224;
+  const hectare = sqm / 10000;
+
+  $("resBody").innerHTML = `
+    <tr>
+      <td>${fmt(sqm, 2)}</td>
+      <td>${fmt(sqft, 2)}</td>
+      <td>${fmt(sqyd, 2)}</td>
+      <td>${fmt(decimal, 3)}</td>
+      <td>${fmt(acre, 4)}</td>
+      <td>${fmt(hectare, 4)}</td>
+    </tr>`;
+
+  $("reportFormula").innerHTML = `<b>प्रयुक्त ज्यामितीय सूत्र:</b> ${SHAPES[curShape].formula}`;
+  $("reportBighaSwitch").value = $("bighaType").value;
+  renderBighaSection(sqm);
+}
+
+function renderBighaSection(sqm) {
+  const fmt = (x, d) => x.toLocaleString("en-IN", { maximumFractionDigits: d });
+  const type = $("bighaType").value;
+  let bighaSqm, label;
+
+  if (type === "custom") {
+    bighaSqm = parseFloat($("customBighaSqm").value) || 625;
+    label = `कस्टम मानक (1 बीघा = ${fmt(bighaSqm, 2)} वर्ग मीटर, 1 बिस्वा = ${fmt(bighaSqm / 20, 2)} वर्ग मीटर)`;
+  } else {
+    bighaSqm = BIGHA_STANDARDS[type].sqm;
+    label = `${BIGHA_STANDARDS[type].name} (1 बीघा = ${fmt(bighaSqm, 2)} वर्ग मीटर, 1 बिस्वा = ${fmt(bighaSqm / 20, 2)} वर्ग मीटर)`;
+  }
+
+  const totalBigha = sqm / bighaSqm;
+  const totalBiswa = totalBigha * 20;
+
+  let bOnly = Math.floor(totalBigha);
+  let remBiswaDec = +((totalBigha - bOnly) * 20).toFixed(2);
+  if (remBiswaDec >= 20) { remBiswaDec = 0; bOnly += 1; }
+
+  let bInt = Math.floor(totalBigha);
+  let remB = (totalBigha - bInt) * 20;
+  let biInt = Math.floor(remB);
+  let bw = +((remB - biInt) * 20).toFixed(2);
+  if (bw >= 20) { bw = 0; biInt += 1; }
+  if (biInt >= 20) { biInt = 0; bInt += 1; }
+
+  $("bighaOutput").innerHTML = `
+    <div class="bigha-main">${bOnly} बीघा, ${fmt(remBiswaDec, 2)} बिस्वा</div>
+    <div class="bigha-detail">(${bInt} बीघा, ${biInt} बिस्वा, ${fmt(bw, 2)} बिस्वांसी)</div>
+    <div class="bigha-sub"><b>कुल बीघा:</b> ${fmt(totalBigha, 4)} बीघा &nbsp;|&nbsp; <b>कुल बिस्वा:</b> ${fmt(totalBiswa, 2)} बिस्वा</div>
+    <div class="bigha-sub" style="color:#555;font-size:.82rem">आधार: ${label}</div>
+  `;
+}
+
+function drawSVG(g) {
+  const W = 460, H = 290, PX = 95, PY = 46;
+  const xs = g.pts.map(p => p[0]), ys = g.pts.map(p => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const w = (maxX - minX) || 1, h = (maxY - minY) || 1;
+  const k = Math.min((W - 2 * PX) / w, (H - 2 * PY) / h);
+  const ox = (W - w * k) / 2, oy = (H - h * k) / 2;
+
+  const X = x => ox + (x - minX) * k;
+  const Y = y => oy + (maxY - y) * k;
+
+  const polyPts = g.pts.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" ");
+  const cx = g.pts.reduce((s, p) => s + p[0], 0) / g.pts.length;
+  const cy = g.pts.reduce((s, p) => s + p[1], 0) / g.pts.length;
+
+  let labels = "";
+  if (g.edges) {
+    for (const [a, b, text] of g.edges) {
+      const pa = g.pts[a], pb = g.pts[b];
+      const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2;
+      const sx = X(mx) - X(cx), sy = Y(my) - Y(cy);
+      const len = Math.hypot(sx, sy) || 1;
+      const lx = Math.max(62, Math.min(W - 62, X(mx) + (sx / len) * 26));
+      const ly = Math.max(16, Math.min(H - 16, Y(my) + (sy / len) * 20));
+      labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle"
+        font-size="10.5" font-weight="600" fill="#0d47a1">${text}</text>`;
+    }
+  }
+
+  let extras = "";
+  if (g.diags) {
+    for (const d of g.diags) {
+      const A = g.pts[d.a], B = g.pts[d.b];
+      const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+      extras += `<line x1="${X(A[0])}" y1="${Y(A[1])}" x2="${X(B[0])}" y2="${Y(B[1])}"
+        stroke="#e53935" stroke-width="1.8" stroke-dasharray="6,4"/>
+        <rect x="${X(mx) - 62}" y="${Y(my) - 10}" width="124" height="20" rx="4" fill="rgba(255,255,255,0.9)"/>
+        <text x="${X(mx)}" y="${Y(my)}" text-anchor="middle" dominant-baseline="middle"
+        font-size="10.5" font-weight="600" fill="#c62828">${d.text}</text>`;
+    }
+  }
+  if (g.auxLine) {
+    const A = g.auxLine.p1, B = g.auxLine.p2;
+    const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+    extras += `<line x1="${X(A[0])}" y1="${Y(A[1])}" x2="${X(B[0])}" y2="${Y(B[1])}"
+      stroke="#e53935" stroke-width="1.8" stroke-dasharray="5,3"/>
+      <text x="${X(mx) + 8}" y="${Y(my)}" font-size="10.5" font-weight="600" fill="#c62828">${g.auxLine.text}</text>`;
+  }
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="${polyPts}" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.2"/>
+      ${extras}
+      ${labels}
+    </svg>`;
+}
+
+updateStepNav();
+</script>
+</body>
+</html>
